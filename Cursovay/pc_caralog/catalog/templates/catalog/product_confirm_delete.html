@@ -1,0 +1,17 @@
+{% extends 'catalog/base.html' %}
+
+{% block title %}Удаление: {{ product.name }}{% endblock %}
+
+{% block content %}
+<section class="form-card">
+    <h1 class="page-title">Удалить устройство?</h1>
+    <p>Вы собираетесь удалить <strong>{{ product.name }}</strong>.
+       Вместе с ним удалятся все его характеристики. Действие необратимо.</p>
+
+    <form method="post" class="form__actions">
+        {% csrf_token %}
+        <button class="btn btn--danger" type="submit">Да, удалить</button>
+        <a class="btn btn--ghost" href="{% url 'product_detail' product.pk %}">Отмена</a>
+    </form>
+</section>
+{% endblock %}

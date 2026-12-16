@@ -1,0 +1,35 @@
+{% extends 'catalog/base.html' %}
+
+{% block title %}Вход{% endblock %}
+
+{% block content %}
+<section class="form-card">
+    <h1 class="page-title">Вход</h1>
+    <p class="form__hint">Войти нужно, чтобы добавлять, изменять и удалять устройства.</p>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {# next: адрес, на который вернём пользователя после входа #}
+        <input type="hidden" name="next" value="{{ next }}">
+
+        {% if form.non_field_errors %}
+            <div class="alert alert--error">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="form__row">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}
+                    <p class="form__error">{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        <div class="form__actions">
+            <button class="btn btn--primary" type="submit">Войти</button>
+            <a class="btn btn--ghost" href="{% url 'product_list' %}">Отмена</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

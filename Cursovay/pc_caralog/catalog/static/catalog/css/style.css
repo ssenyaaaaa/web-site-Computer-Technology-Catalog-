@@ -1,0 +1,284 @@
+/* ==========================================================
+   Каталог компьютерной техники: стили
+   Палитра: графит/белый + один акцент (электрик-синий)
+   ========================================================== */
+
+/* ---------- 1. CSS-переменные (дизайн-токены) ---------- */
+:root {
+    --color-bg: #f4f5f7;
+    --color-surface: #ffffff;
+    --color-text: #1f2328;
+    --color-muted: #6b7280;
+    --color-graphite: #22262b;
+    --color-border: #e3e6ea;
+    --color-accent: #2563eb;       /* единственный акцентный цвет */
+    --color-accent-dark: #1d4ed8;
+    --color-ok: #16a34a;
+    --color-out: #dc2626;
+
+    --radius: 14px;
+    --radius-sm: 8px;
+    --space-1: 0.5rem;
+    --space-2: 1rem;
+    --space-3: 1.5rem;
+    --space-4: 2.5rem;
+
+    --shadow: 0 2px 8px rgba(17, 24, 39, 0.06);
+    --shadow-hover: 0 12px 28px rgba(17, 24, 39, 0.14);
+}
+
+/* ---------- 2. Базовые стили ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--color-bg);
+    color: var(--color-text);
+    line-height: 1.5;
+    display: flex;               /* прижимаем подвал к низу страницы */
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+main { flex: 1; padding-block: var(--space-3); }
+
+.container {
+    width: min(1200px, 100% - 2rem);   /* ширина с боковыми отступами */
+    margin-inline: auto;
+}
+
+a { color: inherit; text-decoration: none; }
+
+/* ---------- 3. Шапка и подвал ---------- */
+.site-header { background: var(--color-graphite); color: #fff; }
+.site-header__inner {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-block: var(--space-2);
+}
+.site-header__right { display: flex; align-items: center; gap: var(--space-2); }
+.logo { font-size: 1.4rem; font-weight: 800; letter-spacing: 0.5px; }
+.logo span { color: #60a5fa; }
+.site-header__tagline { color: #9ca3af; font-size: 0.9rem; }
+
+.site-footer {
+    background: var(--color-graphite); color: #9ca3af;
+    padding-block: var(--space-2); font-size: 0.85rem; text-align: center;
+}
+
+/* ---------- 4. Заголовки (clamp: плавный размер по ширине экрана) ---------- */
+.page-title { font-size: clamp(1.5rem, 4vw, 2.25rem); margin: 0 0 var(--space-2); }
+
+/* ---------- 5. Кнопки ---------- */
+.btn {
+    display: inline-block; padding: 0.65rem 1.2rem;
+    border: 1px solid transparent; border-radius: var(--radius-sm);
+    font: inherit; font-weight: 600; text-align: center; cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.btn--primary { background: var(--color-accent); color: #fff; }
+.btn--primary:hover { background: var(--color-accent-dark); }
+/* Светлая кнопка: цвет текста задан явно, чтобы он был виден и в тёмной шапке */
+.btn--ghost { border-color: var(--color-border); background: var(--color-surface); color: var(--color-text); }
+.btn--ghost:hover { border-color: var(--color-accent); color: var(--color-accent); }
+.btn--danger { background: var(--color-out); color: #fff; }
+.btn--danger:hover { background: #b91c1c; }
+.btn--block { display: block; width: 100%; }
+/* Маленькая кнопка: стоит ПОСЛЕ .btn, чтобы перекрыть padding */
+.btn--sm { padding: 0.4rem 0.9rem; font-size: 0.9rem; }
+.inline-form { display: inline; margin: 0; }
+
+/* ---------- 6. Поиск, фильтры, сортировка ---------- */
+.catalog-toolbar { margin-bottom: var(--space-3); }
+
+.filter-form {
+    display: flex; flex-wrap: wrap; gap: var(--space-1);
+    margin-bottom: var(--space-2);
+}
+.filter-form input, .filter-form select {
+    padding: 0.65rem 1rem; font: inherit;
+    border: 1px solid var(--color-border); border-radius: var(--radius-sm);
+    background: var(--color-surface);
+}
+.filter-form input:focus, .filter-form select:focus {
+    outline: 2px solid var(--color-accent); outline-offset: 1px;
+}
+.filter-form__search { flex: 1 1 260px; }
+.filter-form__price { width: 120px; }
+
+.filters { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.filters__item {
+    padding: 0.4rem 1rem; border-radius: 999px;
+    background: var(--color-surface); border: 1px solid var(--color-border);
+    font-size: 0.9rem; transition: all 0.2s;
+}
+.filters__item:hover { border-color: var(--color-accent); color: var(--color-accent); }
+/* Активная категория: подсвечивается акцентным цветом */
+.filters__item.is-active {
+    background: var(--color-accent); border-color: var(--color-accent); color: #fff;
+}
+
+.results-info { margin: var(--space-2) 0 0; color: var(--color-muted); font-size: 0.9rem; }
+.results-info a { color: var(--color-accent); }
+
+/* ---------- 7. Сетка товаров (CSS Grid) ----------
+   auto-fill + minmax: браузер сам решает, сколько колонок по 260px+ влезет */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: var(--space-3);
+}
+
+/* ---------- 8. Карточка товара ---------- */
+.card {
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--color-surface); border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+/* Hover: карточка приподнимается и получает более глубокую тень */
+.card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+
+/* Область изображения. Без фото: градиент и буква категории */
+.card__image, .detail__image {
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #2d333b 0%, #1f2328 55%, #2563eb 140%);
+    color: rgba(255, 255, 255, 0.85); font-weight: 800;
+    overflow: hidden;              /* фото не должно выходить за рамку блока */
+}
+.card__image { height: 160px; font-size: 3.5rem; }
+
+/* С фото: белый фон. Правила продублированы для класса и для :has(img),
+   чтобы они работали, даже если класс --photo не добавлен в шаблон */
+.card__image--photo { background: #fff; }
+.card__image:has(img) { background: #fff; }
+.detail__image--photo { background: #fff; border: 1px solid var(--color-border); aspect-ratio: 4 / 3; min-height: 0; align-self: start; }
+.detail__image:has(img) { background: #fff; border: 1px solid var(--color-border); aspect-ratio: 4 / 3; min-height: 0; align-self: start; }
+
+/* Само фото: вписывается в блок целиком (contain) без обрезки.
+   Чтобы фото заполняло блок, замените contain на cover */
+.card__image img, .detail__image img {
+    display: block; width: 100%; height: 100%;
+    object-fit: contain; padding: 0.5rem;
+}
+
+.card__body {
+    display: flex; flex-direction: column; flex: 1;
+    gap: var(--space-1); padding: var(--space-2);
+}
+.card__category {
+    font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--color-accent);
+}
+.card__title { margin: 0; font-size: 1.1rem; }
+.card__desc { margin: 0; color: var(--color-muted); font-size: 0.9rem; flex: 1; }
+.card__meta {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: var(--space-1); margin-block: var(--space-1);
+}
+.card__price { font-size: 1.2rem; font-weight: 800; }
+
+/* Остаток на складе */
+.stock { font-size: 0.8rem; font-weight: 600; margin: 0; }
+.stock--ok { color: var(--color-ok); }
+.stock--out { color: var(--color-out); }
+
+/* ---------- 9. Пустой результат ---------- */
+.empty-state {
+    grid-column: 1 / -1;           /* растягиваем на всю ширину сетки */
+    text-align: center; padding: var(--space-4) var(--space-2);
+    background: var(--color-surface); border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+.empty-state p { color: var(--color-muted); }
+
+/* ---------- 10. Детальная страница ---------- */
+.detail {
+    display: grid; grid-template-columns: 1fr 1.2fr; gap: var(--space-3);
+    background: var(--color-surface); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: var(--space-3);
+}
+.detail__image { min-height: 320px; border-radius: var(--radius); font-size: 7rem; }
+.detail__info { display: flex; flex-direction: column; gap: var(--space-1); }
+.detail__title { font-size: clamp(1.5rem, 3.5vw, 2.2rem); margin: 0; }
+.detail__price { font-size: 2rem; font-weight: 800; margin: 0; }
+.detail__subtitle { font-size: 1.1rem; margin: var(--space-2) 0 0; }
+.detail__desc { color: var(--color-muted); margin: 0 0 var(--space-2); }
+.detail__actions { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-1); }
+
+/* Таблица характеристик (модель Specification) */
+.specs {
+    width: 100%; border-collapse: collapse; margin-bottom: var(--space-2);
+    font-size: 0.95rem;
+}
+.specs th, .specs td {
+    padding: 0.6rem 0.8rem; text-align: left;
+    border-bottom: 1px solid var(--color-border);
+}
+.specs th { width: 40%; color: var(--color-muted); font-weight: 600; }
+.specs tr:nth-child(odd) { background: var(--color-bg); }   /* зебра */
+
+/* ---------- 11. Сообщения (django messages) ---------- */
+.messages { padding-top: var(--space-2); }
+.alert {
+    padding: 0.8rem 1rem; border-radius: var(--radius-sm);
+    border: 1px solid transparent; margin-bottom: var(--space-1);
+}
+.alert--success { background: #dcfce7; border-color: #86efac; color: #166534; }
+.alert--error   { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+.alert ul { margin: 0; padding-left: 1.2rem; }
+
+/* ---------- 12. Формы ---------- */
+.form-card {
+    max-width: 640px; margin-inline: auto;
+    background: var(--color-surface); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: var(--space-3);
+}
+.form__row { margin-bottom: var(--space-2); }
+.form__row label { display: block; font-weight: 600; margin-bottom: 0.3rem; }
+.form__control {
+    width: 100%; padding: 0.65rem 1rem; font: inherit;
+    border: 1px solid var(--color-border); border-radius: var(--radius-sm);
+    background: var(--color-surface);
+}
+.form__control:focus { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+.form__error { color: var(--color-out); font-size: 0.85rem; margin: 0.3rem 0 0; }
+.form__actions { display: flex; gap: var(--space-1); margin-top: var(--space-3); }
+.form__hint { color: var(--color-muted); margin: 0 0 var(--space-2); }
+
+/* Поля формы входа (Django создаёт их без наших классов) */
+.form-card input[type="text"],
+.form-card input[type="password"] {
+    width: 100%; padding: 0.65rem 1rem; font: inherit;
+    border: 1px solid var(--color-border); border-radius: var(--radius-sm);
+    background: var(--color-surface);
+}
+.form-card input[type="text"]:focus,
+.form-card input[type="password"]:focus { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+
+/* Поле изображения в форме: миниатюра текущего фото и флажок удаления */
+.image-current { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-1); }
+.image-current img {
+    width: 96px; height: 72px; object-fit: contain; background: #fff;
+    border: 1px solid var(--color-border); border-radius: var(--radius-sm);
+}
+.form__row .image-current__clear {
+    display: flex; align-items: center; gap: 0.5rem;
+    margin: 0; font-weight: 400; cursor: pointer;
+}
+
+/* ==========================================================
+   13. Адаптивность: ВСЕ медиа-запросы в самом конце файла
+   ========================================================== */
+@media (max-width: 768px) {
+    .detail { grid-template-columns: 1fr; }       /* картинка над текстом */
+    .detail__image { min-height: 200px; font-size: 4rem; }
+    .detail__image:has(img), .detail__image--photo { min-height: 0; }
+}
+
+@media (max-width: 480px) {
+    .product-grid { grid-template-columns: 1fr; } /* строго одна колонка */
+    .site-header__tagline { display: none; }
+    .filter-form__price { flex: 1 1 40%; width: auto; }
+    .filter-form select, .filter-form .btn { flex: 1 1 100%; }
+}

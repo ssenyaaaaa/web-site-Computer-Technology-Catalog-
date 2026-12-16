@@ -1,0 +1,52 @@
+{% extends 'catalog/base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<section class="form-card">
+    <h1 class="page-title">{{ title }}</h1>
+
+    {# novalidate отключает проверку браузера, поэтому ошибки показывает наш серверный код #}
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {# csrf_token защищает от подделки межсайтовых запросов, без него POST вернёт 403 #}
+        {% csrf_token %}
+
+        {# Ошибки, относящиеся ко всей форме #}
+        {% if form.non_field_errors %}
+            <div class="alert alert--error">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+{% for field in form %}
+    <div class="form__row">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+
+        {% if field.name == 'image' %}
+            {# Своё оформление поля: превью, флажок удаления и выбор файла #}
+            {% if form.instance.image %}
+                <div class="image-current">
+                    <img src="{{ form.instance.image.url }}" alt="Текущее изображение">
+                    {# имя image-clear распознаётся Django: флажок работает как раньше #}
+                    <label class="image-current__clear">
+                        <input type="checkbox" name="image-clear" value="on"> Удалить текущее изображение
+                    </label>
+                </div>
+            {% endif %}
+            <input class="form__control" type="file" name="image"
+                   id="{{ field.id_for_label }}" accept="image/*">
+        {% else %}
+            {{ field }}
+        {% endif %}
+
+        {% for error in field.errors %}
+            <p class="form__error">{{ error }}</p>
+        {% endfor %}
+    </div>
+{% endfor %}
+
+        <div class="form__actions">
+            <button class="btn btn--primary" type="submit">Сохранить</button>
+            <a class="btn btn--ghost" href="{{ cancel_url }}">Отмена</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends 'catalog/base.html' %}
+
+{% block title %}Каталог товаров{% endblock %}
+
+{% block content %}
+<section class="catalog-toolbar">
+    <h1 class="page-title">Каталог товаров</h1>
+
+    {# Одна GET-форма: поиск, диапазон цены и сортировка отправляются вместе #}
+    <form class="filter-form" method="get" action="{% url 'product_list' %}">
+        {# Выбранная категория сохраняется скрытым полем #}
+        {% if selected_category %}
+            <input type="hidden" name="category" value="{{ selected_category }}">
+        {% endif %}
+
+        <input class="filter-form__search" type="search" name="q" value="{{ q }}"
+               placeholder="Поиск по названию и описанию…">
+
+        {# type="text", а не number: проверку ввода выполняет сервер (try/except во view) #}
+        <input class="filter-form__price" type="text" inputmode="decimal"
+               name="price_min" value="{{ price_min }}" placeholder="Цена от">
+        <input class="filter-form__price" type="text" inputmode="decimal"
+               name="price_max" value="{{ price_max }}" placeholder="Цена до">
+
+        <select name="sort" aria-label="Сортировка">
+            {% for key, label in sort_options %}
+                <option value="{{ key }}" {% if key == sort %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+
+        <button class="btn btn--primary" type="submit">Применить</button>
+    </form>
+
+    {# Категории: base_qs добавляет к ссылке остальные фильтры #}
+    <nav class="filters" aria-label="Категории">
+        <a class="filters__item {% if not selected_category %}is-active{% endif %}"
+           href="{% url 'product_list' %}{% if base_qs %}?{{ base_qs }}{% endif %}">
+            Все категории
+        </a>
+        {% for category in categories %}
+            <a class="filters__item {% if category.id == selected_category %}is-active{% endif %}"
+               href="?category={{ category.id }}{% if base_qs %}&{{ base_qs }}{% endif %}">
+                {{ category.name }}
+            </a>
+        {% endfor %}
+    </nav>
+
+    <p class="results-info">
+        Найдено: {{ products|length }}
+        {% if has_filters %}· <a href="{% url 'product_list' %}">Сбросить всё</a>{% endif %}
+    </p>
+</section>
+
+{# Сетка карточек (CSS Grid) #}
+<section class="product-grid" aria-label="Список товаров">
+    {% for product in products %}
+        <article class="card">
+            {# Заглушка изображения, если фото нет #}
+<div class="card__image {% if product.image %}card__image--photo{% endif %}">
+    {% if product.image %}
+        <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+    {% else %}
+        {# Нет фото: градиент и первая буква категории #}
+        <span>{{ product.category.name|first }}</span>
+    {% endif %}
+</div>
+
+            <div class="card__body">
+                <span class="card__category">{{ product.category.name }}</span>
+                <h2 class="card__title">{{ product.name }}</h2>
+                <p class="card__desc">{{ product.description|truncatechars:90 }}</p>
+
+                <div class="card__meta">
+                    <span class="card__price">{{ product.price_display }}</span>
+
+                    {% if product.is_available %}
+                        <span class="stock stock--ok">В наличии: {{ product.stock }} шт.</span>
+                    {% else %}
+                        <span class="stock stock--out">Нет в наличии</span>
+                    {% endif %}
+                </div>
+
+                <a class="btn btn--primary btn--block"
+                   href="{% url 'product_detail' product.pk %}">Подробнее</a>
+            </div>
+        </article>
+    {% empty %}
+        <div class="empty-state">
+            <h2>Товары не найдены</h2>
+            <p>Попробуйте изменить запрос или выбрать другую категорию.</p>
+            <a class="btn btn--primary" href="{% url 'product_list' %}">Сбросить фильтры</a>
+        </div>
+    {% endfor %}
+</section>
+{% endblock %}

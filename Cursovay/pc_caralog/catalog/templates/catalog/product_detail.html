@@ -1,0 +1,57 @@
+{% extends 'catalog/base.html' %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+<article class="detail">
+    {# Заглушка изображения, если фото нет #}
+<div class="detail__image {% if product.image %}detail__image--photo{% endif %}">
+    {% if product.image %}
+        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+    {% else %}
+        <span>{{ product.category.name|first }}</span>
+    {% endif %}
+</div>
+
+    <div class="detail__info">
+        <a class="card__category" href="{% url 'product_list' %}?category={{ product.category_id }}">
+            {{ product.category.name }}
+        </a>
+        <h1 class="detail__title">{{ product.name }}</h1>
+
+        {# price_display и is_available: свойства модели Product #}
+        <p class="detail__price">{{ product.price_display }}</p>
+
+        {% if product.is_available %}
+            <p class="stock stock--ok">В наличии: {{ product.stock }} шт.</p>
+        {% else %}
+            <p class="stock stock--out">Нет в наличии</p>
+        {% endif %}
+
+        <h2 class="detail__subtitle">Описание</h2>
+        <p class="detail__desc">{{ product.description|linebreaksbr }}</p>
+
+        {# Таблица характеристик из модели Specification #}
+        {% if product.specifications.all %}
+            <h2 class="detail__subtitle">Характеристики</h2>
+            <table class="specs">
+                {% for spec in product.specifications.all %}
+                    <tr>
+                        <th>{{ spec.name }}</th>
+                        <td>{{ spec.value }}</td>
+                    </tr>
+                {% endfor %}
+            </table>
+        {% endif %}
+
+        <div class="detail__actions">
+            <a class="btn btn--ghost" href="{% url 'product_list' %}">← Назад в каталог</a>
+            {# Изменять данные может только авторизованный пользователь #}
+            {% if user.is_authenticated %}
+                <a class="btn btn--primary" href="{% url 'product_update' product.pk %}">Редактировать</a>
+                <a class="btn btn--danger" href="{% url 'product_delete' product.pk %}">Удалить</a>
+            {% endif %}
+        </div>
+    </div>
+</article>
+{% endblock %}
